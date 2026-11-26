@@ -1,0 +1,127 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>SchedulAI Dashboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: tab bar + summary tiles, then two-column panels that stack on phones */
+:root{--bg:#f3f5fa;--card:#fff;--ink:#17203a;--mute:#5a647d;--line:#dde2ee;--accent:#3b4fb8;--soft:#e9ecfa;
+--s1:#2a78d6;--s2:#eb6834;--good:#157a3f;--warn:#8a5a00;--bad:#b3362c;--goodbg:#e2f3e8;--warnbg:#fcf0d4;--badbg:#fbe7e4;--heat:42,120,214;
+--disp:"Space Grotesk",system-ui,sans-serif;--body:"Be Vietnam Pro",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11141d;--card:#1a1e2a;--ink:#e8ebf5;--mute:#a4adc4;--line:#2c3244;--accent:#9aa9ff;--soft:#252b45;--s1:#3987e5;--s2:#d95926;--good:#6ed198;--warn:#f0c062;--bad:#ff9a8f;--goodbg:#16311f;--warnbg:#352a10;--badbg:#3a1e1b;--heat:57,135,229;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11141d;--card:#1a1e2a;--ink:#e8ebf5;--mute:#a4adc4;--line:#2c3244;--accent:#9aa9ff;--soft:#252b45;--s1:#3987e5;--s2:#d95926;--good:#6ed198;--warn:#f0c062;--bad:#ff9a8f;--goodbg:#16311f;--warnbg:#352a10;--badbg:#3a1e1b;--heat:57,135,229;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.5}
+.wrap{max-width:1100px;margin:auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--disp),var(--body);margin:0;text-wrap:balance}h1{font-size:28px}h2{font-size:17px;margin-bottom:4px}
+.sub{color:var(--mute);margin:2px 0 0}.note{color:var(--mute);font-size:12.5px;margin:0 0 10px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px}
+button[aria-selected="true"],button.primary{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+button:focus-visible{outline:3px solid var(--s1);outline-offset:2px}button:disabled{opacity:.55;cursor:default}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}.full{grid-column:1/-1}
+.kpi b{display:block;font:700 28px var(--disp),var(--body)}.kpi span{color:var(--mute);font-size:13px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mute);font-weight:600}
+.pill{display:inline-block;border-radius:20px;padding:1px 9px;font-size:12px;font-weight:600}.g{background:var(--goodbg);color:var(--good)}.w{background:var(--warnbg);color:var(--warn)}.b{background:var(--badbg);color:var(--bad)}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--mute);font:11px var(--body)}svg text.v{fill:var(--ink)}
+.legend{display:flex;gap:14px;font-size:12.5px;margin:6px 0}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.item{border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-top:10px}.item p{margin:4px 0}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}details{font-size:13px;color:var(--mute)}summary{cursor:pointer}
+.heat{display:grid;grid-template-columns:minmax(110px,170px) repeat(5,minmax(34px,1fr));gap:2px;font-size:12px;align-items:center}
+.cell{text-align:center;padding:7px 0;border-radius:4px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(104px,1fr));gap:8px;min-width:780px}.slot{background:var(--soft);border-radius:7px;padding:6px 7px;margin-top:6px;font-size:12px}
+.slot.miss{background:var(--warnbg);color:var(--warn)}.slot.done{opacity:.65}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--card);padding:5px 9px;border-radius:6px;font-size:12px;z-index:20;max-width:220px}
+.opt{display:block;width:100%;text-align:left;margin-top:6px}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap">
+<div class="wrap">
+<h1>SchedulAI</h1>
+<p class="sub">Dashboard quản lý học tập cho sinh viên: tiến độ, kết quả, thời gian và kế hoạch</p>
+<p class="note">Bản demo · Dữ liệu giả lập · Ngày giả định: Thứ Năm 26/11/2026 · Đề xuất AI được mô phỏng bằng luật tính toán</p>
+<nav role="tablist" id="nav"></nav>
+<main id="main" aria-live="polite"></main>
+<div id="tip" hidden></div>
+</div>
+<script>
+// [name, short, doneTasks, totalTasks, neededHours, daysToExam, dailyFreeHours, chapterMastery[5], midterm]
+const C=[
+["Toán rời rạc","Toán RR",11,24,26,12,1.2,[72,58,41,35,48],6.0],
+["Xác suất thống kê","XSTK",15,22,18,16,1.2,[80,66,55,47,62],6.8],
+["Thiết kế dạy học","TKDH",17,20,8,22,1,[88,82,79,70,76],8.5],
+["Lập trình web","LT Web",13,21,16,19,1,[78,71,64,52,60],7.2],
+["Tiếng Anh học thuật","TA",16,20,10,25,.8,[85,74,80,68,72],7.8],
+["Tâm lý học giáo dục","TLGD",12,18,12,29,.8,[76,69,73,57,65],7.0]];
+const planned=[12,24,37,50,63,75,86,96], actual=[11,22,33,47,56,64]; // cumulative sessions, weeks 1..8
+const days=["T2 23","T3 24","T4 25","T5 26","T6 27","T7 28","CN 29"], plan=[3,3,2.5,3,2,4,3], done=[3,1,.5,0,0,0,0];
+const DL=[["Bài tập đồ thị","Toán RR","28/11",2,4],["Wireframe đồ án nhóm","LT Web","30/11",4,6],["Kịch bản bài giảng","TKDH","03/12",7,5],["Essay 500 từ","TA","05/12",9,3]];
+const S={tab:0,moved:false,log:[],dec:{},q:null,ans:null};
+const $=id=>document.getElementById(id), avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const m=c=>Math.round(avg(c[7])), comp=c=>Math.round(c[2]/c[3]*100), free=c=>c[5]*c[6];
+const health=c=>Math.round(.4*comp(c)+.4*m(c)+.2*Math.min(100,free(c)/c[4]*100));
+const pill=h=>h>=70?'<span class="pill g">✓ Ổn định</span>':h>=55?'<span class="pill w">! Cần chú ý</span>':'<span class="pill b">▲ Ưu tiên</span>';
+const panel=(t,n,body,full)=>`<section class="panel${full?' full':''}"><h2>${t}</h2><p class="note">${n}</p>${body}</section>`;
+const table=(h,r)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join('')}</tr>`).join('')}</table></div>`;
+
+function kpis(){const d=C.reduce((a,c)=>a+c[2],0),t=C.reduce((a,c)=>a+c[3],0),h=done.reduce((a,b)=>a+b),p=plan.slice(0,4).reduce((a,b)=>a+b);
+return `<div class="kpis">${[[Math.round(d/t*100)+'%',`Hoàn thành nhiệm vụ (${d}/${t})`],[h+' giờ',`Đã tự học tuần này / ${p} giờ kế hoạch đến hôm nay`],[Math.round(avg(C.map(m)))+'%',"Mức nắm vững trung bình"],[Math.round(avg(C.map(health)))+'/100',"Điểm sức khỏe học tập"]].map(x=>`<div class="panel kpi"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`}
+
+function lineChart(){const x=i=>36+i*70,y=v=>180-v*1.65;const path=a=>a.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join('');
+let s='<svg viewBox="0 0 560 205" role="img" aria-label="Số phiên học lũy kế: kế hoạch và thực tế">';
+[0,25,50,75,100].forEach(v=>s+=`<line x1="30" x2="540" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="24" y="${y(v)+4}" text-anchor="end">${v}</text>`);
+s+=`<path d="${path(planned)}" fill="none" stroke="var(--s1)" stroke-width="2"/><path d="${path(actual)}" fill="none" stroke="var(--s2)" stroke-width="2"/>`;
+[[planned,'--s1','Kế hoạch'],[actual,'--s2','Thực tế']].forEach(([a,c,n])=>a.forEach((v,i)=>s+=`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="var(${c})" stroke="var(--card)" stroke-width="2"/><circle cx="${x(i)}" cy="${y(v)}" r="11" fill="transparent" data-t="Tuần ${i+1} · ${n}: ${v} phiên"/>`));
+planned.forEach((v,i)=>s+=`<text x="${x(i)}" y="200" text-anchor="middle">Tuần ${i+1}</text>`);
+s+=`<text class="v" x="${x(5)+6}" y="${y(64)+16}">64</text><text class="v" x="${x(5)-6}" y="${y(75)-8}" text-anchor="end">75</text></svg>`;
+return '<div class="legend"><span><i style="background:var(--s1)"></i>Kế hoạch</span><span><i style="background:var(--s2)"></i>Thực tế</span></div>'+s+`<details><summary>Xem bảng số liệu</summary>${table(['Tuần','Kế hoạch','Thực tế'],planned.map((p,i)=>[i+1,p,actual[i]??'–']))}</details>`}
+
+function hbar(rows,max,unit){let s=`<svg viewBox="0 0 520 ${rows.length*30}" role="img">`;rows.forEach((r,i)=>{const w=r[1]/max*340,y=i*30+6;
+s+=`<text x="104" y="${y+13}" text-anchor="end">${r[0]}</text><path d="M112 ${y}h${w-4}a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h${4-w}z" fill="var(--s1)" data-t="${r[0]}: ${r[1]}${unit}"/><text class="v" x="${118+w}" y="${y+13}">${r[1]}${unit}</text>`});return s+'</svg>'}
+
+function weekChart(){let s='<svg viewBox="0 0 520 190" role="img" aria-label="Giờ học kế hoạch và thực tế theo ngày">';
+days.forEach((d,i)=>{const x=30+i*70;[[plan[i],'--s1','Kế hoạch',0],[done[i],'--s2','Thực tế',22]].forEach(([v,c,n,o])=>{if(v)s+=`<rect x="${x+o}" y="${160-v*35}" width="20" height="${v*35}" rx="4" fill="var(${c})" data-t="${d} · ${n}: ${v} giờ"/>`});s+=`<text x="${x+21}" y="178" text-anchor="middle">${d}</text><text class="v" x="${x+10}" y="${154-plan[i]*35}" text-anchor="middle">${plan[i]}</text>`});
+return '<div class="legend"><span><i style="background:var(--s1)"></i>Kế hoạch (giờ)</span><span><i style="background:var(--s2)"></i>Thực tế (giờ)</span></div>'+s+'<line x1="24" x2="515" y1="160" y2="160" stroke="var(--line)"/></svg>'+(done.length?`<details><summary>Xem bảng số liệu</summary>${table(['Ngày','Kế hoạch','Thực tế'],days.map((d,i)=>[d,plan[i],done[i]]))}</details>`:'')}
+
+const heat=()=>`<div class="scroll"><div class="heat"><span></span>${[1,2,3,4,5].map(i=>`<b class="cell">Ch.${i}</b>`).join('')}${C.map(c=>`<span>${c[0]}</span>`+c[7].map((v,i)=>{const a=(v-25)/70;return `<span class="cell" style="background:rgba(var(--heat),${a.toFixed(2)});color:${a>.62?'#fff':'var(--ink)'}" data-t="${c[0]}, chương ${i+1}: ${v}%">${v}</span>`}).join('')).join('')}</div></div>`;
+
+function recs(){const w=[...C].sort((a,b)=>health(a)-health(b))[0],ch=w[7].indexOf(Math.min(...w[7]));
+const gap=planned[5]-actual[5],best=[...C].sort((a,b)=>health(b)-health(a))[0];
+return [
+["r1",`${w[0]} đang rủi ro nhất`,`Điểm sức khỏe ${health(w)}/100. Còn ${w[5]} ngày đến thi, cần ${w[4]} giờ nhưng quỹ giờ rảnh khoảng ${free(w).toFixed(0)} giờ.`,`Thêm 2 phiên 45 phút vào tối T7 và CN, ôn chương ${ch+1} trước.`,`Thiếu ${Math.max(0,w[4]-free(w)).toFixed(0)} giờ so với nhu cầu; chương ${ch+1} chỉ đạt ${w[7][ch]}%.`],
+["r2",`Tiến độ chậm ${gap} phiên so với kế hoạch`,`Tuần 6 đạt ${actual[5]}/${planned[5]} phiên (${Math.round(actual[5]/planned[5]*100)}%).`,`Chia ${gap} phiên thiếu vào 2 tuần còn lại, mỗi tuần thêm khoảng ${Math.ceil(gap/2)} phiên. Nếu quá tải, rút phần ít quan trọng.`,`Khoảng cách tăng từ ${planned[3]-actual[3]} phiên (tuần 4) lên ${gap} phiên (tuần 6).`],
+["r3","Tuần này học ít hơn dự định từ thứ Ba",`Thứ Ba và thứ Tư chỉ học 1,5/5,5 giờ.`,"Dùng nút “Sắp xếp lại” ở tab Kế hoạch để dời phiên bị lỡ sang T6 và cuối tuần.","Dời lịch giúp việc tồn không dồn vào một ngày."],
+["r4",`${best[0]} đang làm tốt`,`Điểm sức khỏe ${health(best)}/100, hoàn thành ${comp(best)}% nhiệm vụ.`,"Giữ 1 phiên ôn ngắt quãng mỗi tuần, chuyển giờ dư cho môn ưu tiên.",`Mức nắm vững trung bình đã đạt ${m(best)}%.`]]}
+const recCard=r=>{const d=S.dec[r[0]];return `<div class="item"><h3>${r[1]}</h3><p><b>Nhận xét:</b> ${r[2]}</p><p><b>Khuyến nghị:</b> ${r[3]}</p><details><summary>Vì sao?</summary>${r[4]}</details><div class="acts">${d?`<span class="pill g">${d}</span> <button data-a="undoRec" data-k="${r[0]}">Hoàn tác</button>`:`<button class="primary" data-a="acc" data-k="${r[0]}">Chấp nhận</button><button data-a="skip" data-k="${r[0]}">Bỏ qua</button>`}</div></div>`};
+
+function schedule(){const base=[[["Toán RR ch.2","d"],["XSTK ch.3","d"],["TA từ vựng","d"]],[["LT Web","d"],["Toán RR ch.3","m"],["TLGD ch.4","m"]],[["XSTK ch.4","m"],["TKDH","d"],["Toán RR ch.4","m"]],[["XSTK bài tập",""],["TA đọc",""]],[["Đồ án web",""]],[["Toán RR ôn",""],["TLGD ch.5",""]],[["Kiểm tra tuần",""]]];
+if(S.moved){base[1]=base[1].filter(s=>s[1]!='m');base[2]=base[2].filter(s=>s[1]!='m');base[4].push(["Toán RR ch.3","new"]);base[5].push(["XSTK ch.4","new"],["Toán RR ch.4","new"]);base[6].push(["TLGD ch.4","new"])}
+return `<div class="scroll"><div class="week">${base.map((d,i)=>`<div><b>${days[i]}${i==3?' (nay)':''}</b>${d.map(s=>`<div class="slot ${s[1]=='m'?'miss':s[1]=='d'?'done':''}">${s[0]}<br><small>${s[1]=='d'?'✓ Đã học':s[1]=='m'?'↻ Chờ xếp lại':s[1]=='new'?'★ Vừa dời':'45 phút'}</small></div>`).join('')}</div>`).join('')}</div></div>`}
+
+const Q=[["Đồ thị đơn vô hướng có 5 đỉnh đầy đủ (K5) có bao nhiêu cạnh?",["5","10","20"],1,"K_n có n(n−1)/2 cạnh, với n = 5 là 10."],["Tổng bậc các đỉnh của một đồ thị vô hướng bằng:",["Số cạnh","Hai lần số cạnh","Số đỉnh"],1,"Mỗi cạnh đóng góp 1 bậc cho mỗi đầu mút."],["Cây có 8 đỉnh có bao nhiêu cạnh?",["7","8","9"],0,"Cây n đỉnh luôn có n−1 cạnh."]];
+function quiz(){if(S.q===null)return '<button class="primary" data-a="start">Làm 3 câu kiểm tra nhanh</button>';
+if(S.q>=Q.length)return `<p><b>Đúng ${S.score}/${Q.length} câu.</b> Mức nắm vững Toán rời rạc chương 4: ${S.before}% → ${C[0][7][3]}%. Bản đồ chương mục và điểm sức khỏe đã được cập nhật.</p><button data-a="start">Làm lại</button>`;
+const q=Q[S.q];return `<p><b>Câu ${S.q+1}/${Q.length}.</b> ${q[0]}</p>${q[1].map((o,i)=>`<button class="opt" data-a="ans" data-k="${i}" ${S.ans!==null?'disabled':''}>${S.ans!==null&&i==q[2]?'✓ ':S.ans===i?'✗ ':''}${o}</button>`).join('')}${S.ans!==null?`<p>${S.ans==q[2]?'Chính xác.':'Chưa đúng.'} ${q[3]}</p><button class="primary" data-a="next">${S.q==2?'Xem kết quả':'Câu tiếp theo'}</button>`:''}`}
+
+const dlTable=()=>table(['Nhiệm vụ','Môn','Hạn','Còn lại','Ước tính'],DL.map(d=>[d[0],d[1],d[2],d[3]<=3?`<span class="pill w">! ${d[3]-0} ngày</span>`:d[3]+' ngày',d[4]+' giờ']));
+const TABS=[
+["Tổng quan",()=>kpis()+'<div class="grid">'+panel('Việc cần làm hôm nay','Thứ Năm 26/11',table(['Giờ','Phiên học','Thời lượng'],[['19:00','XSTK: bài tập chương 4','45 phút'],['20:00','Tiếng Anh: đọc hiểu','30 phút']]))+panel('Cảnh báo quan trọng nhất','Ưu tiên theo điểm sức khỏe',recCard(recs()[0]))+panel('Deadline sắp tới','Nhắc theo mốc 7, 3, 1 ngày',dlTable(),1)+'</div>'],
+["Tiến độ & kết quả",()=>'<div class="grid">'+panel('Tiến độ: kế hoạch so với thực tế','Số phiên học lũy kế trong học kỳ ôn tập 8 tuần',lineChart())+panel('Mức nắm vững theo môn','Trung bình 5 chương (%)',hbar(C.map(c=>[c[1],m(c)]).sort((a,b)=>b[1]-a[1]),100,'%'))+panel('Sức khỏe học tập từng môn','Điểm = 40% hoàn thành + 40% nắm vững + 20% đáp ứng thời gian (giờ rảnh đến ngày thi / giờ cần)',table(['Môn','Giữa kỳ','Hoàn thành','Còn đến thi','Giờ cần / rảnh','Điểm','Trạng thái'],[...C].sort((a,b)=>health(a)-health(b)).map(c=>[c[0],c[8].toFixed(1),comp(c)+'%',c[5]+' ngày',c[4]+' / '+free(c).toFixed(1),health(c),pill(health(c))])),1)+panel('Bản đồ chương mục','Mức nắm vững (%). Màu càng đậm càng vững.',heat(),1)+'</div>'],
+["Thời gian & kế hoạch",()=>'<div class="grid">'+panel('Giờ tự học theo ngày','Tuần 23–29/11. Hôm nay chưa tính giờ buổi tối.',weekChart())+panel('Giờ còn cần ôn theo môn','Tổng khối lượng đến ngày thi',hbar(C.map(c=>[c[1],c[4]]).sort((a,b)=>b[1]-a[1]),28,' giờ'))+panel('Lịch học tuần','Phiên bị lỡ được trình bày như cơ hội sắp xếp lại',`<div class="acts" style="margin:0 0 10px">${S.moved?'<span>Đã xếp lại 4 phiên vào T6 và cuối tuần. Bạn vẫn đang đi đúng hướng.</span><button data-a="undoMove">Hoàn tác</button>':'<button class="primary" data-a="move">Sắp xếp lại 4 phiên bị lỡ</button>'}</div>`+schedule(),1)+panel('Deadline','Bài tập và đồ án',dlTable())+panel('Nhật ký điều chỉnh lịch','Mọi thay đổi đều có lý do',S.log.length?table(['#','Thay đổi'],S.log.map((l,i)=>[i+1,l])):'<p class="note">Chưa có thay đổi. Bấm “Sắp xếp lại” để tạo mục đầu tiên.</p>')+'</div>'],
+["Phân tích & đề xuất",()=>'<div class="grid">'+panel('Nhận xét và khuyến nghị','Tạo từ dữ liệu trên dashboard. Bạn luôn là người quyết định.',recs().map(recCard).join(''))+panel('Kiểm tra nhanh','Toán rời rạc, chương 4: Đồ thị',quiz())+'</div>']];
+
+function render(){$('nav').innerHTML=TABS.map((t,i)=>`<button role="tab" aria-selected="${i==S.tab}" data-a="tab" data-k="${i}">${t[0]}</button>`).join('');$('main').innerHTML=TABS[S.tab][1]();$('tip').hidden=true}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,k=b.dataset.k;
+if(a=='tab')S.tab=+k;
+if(a=='acc')S.dec[k]='Đã chấp nhận';if(a=='skip')S.dec[k]='Đã bỏ qua';if(a=='undoRec')delete S.dec[k];
+if(a=='move'){S.moved=true;S.log.push('AI dời 4 phiên bị lỡ (T3, T4) sang T6, T7, CN')}
+if(a=='undoMove'){S.moved=false;S.log.push('Bạn hoàn tác việc dời 4 phiên')}
+if(a=='start'){S.q=0;S.ans=null;S.score=0;S.before=C[0][7][3]}
+if(a=='ans'){S.ans=+k;if(S.ans==Q[S.q][2])S.score++}
+if(a=='next'){S.q++;S.ans=null;if(S.q==Q.length)C[0][7][3]=Math.round(.7*S.before+.3*S.score/Q.length*100)}
+render()});
+const tip=e=>{const t=e.target.closest&&e.target.closest('[data-t]'),el=$('tip');if(!t){el.hidden=true;return}el.textContent=t.dataset.t;el.hidden=false;el.style.left=Math.max(8,Math.min(e.clientX+12,innerWidth-230))+'px';el.style.top=(e.clientY+14)+'px'};
+document.addEventListener('pointermove',tip);document.addEventListener('pointerdown',tip);
+render();
+</script>
+
+</body></html>
